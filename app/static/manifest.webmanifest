@@ -1,0 +1,17 @@
+{
+  "name": "Diarrhea Dash 2",
+  "short_name": "Dash 2",
+  "description": "Make the toilet before the gut meter does.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#140c12",
+  "theme_color": "#140c12",
+  "icons": [
+    {
+      "src": "/static/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+services:
+  ddash:
+    build: .
+    image: ddash:latest
+    container_name: ddash
+    ports:
+      - "8096:8096"
+    volumes:
+      - ddash-data:/data
+    environment:
+      DATA_DIR: /data
+      PORT: "8096"
+      TZ: America/New_York
+      DAILY_TZ: America/New_York
+    restart: unless-stopped
+
+volumes:
+  ddash-data:
