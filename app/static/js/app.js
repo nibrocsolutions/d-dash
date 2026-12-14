@@ -30,12 +30,12 @@
   };
 
   const THEMES = {
-    apartment: { ceiling: "#2a1238", sky: "#4a2460", wall: "#6a3c86", floor: "#7a5342", floorAlt: "#5e3d30", light: "#ffd7a8", poster: "#fff6ea", ink: "#2a1214", label: "HOME", glow: "255, 214, 170" },
-    office: { ceiling: "#121a28", sky: "#1d2c40", wall: "#31445c", floor: "#4d5c6c", floorAlt: "#3c4a58", light: "#e7f2ff", poster: "#d7ecff", ink: "#102033", label: "Q3", glow: "180, 220, 255" },
-    foodcourt: { ceiling: "#2a1018", sky: "#5a1c32", wall: "#7a2848", floor: "#4a3028", floorAlt: "#3a241c", light: "#ffd23f", poster: "#ffe1a8", ink: "#3a160c", label: "TACO", glow: "255, 120, 160" },
-    airplane: { ceiling: "#d5dee8", sky: "#eef3f8", wall: "#f4f7fb", floor: "#8aa0b4", floorAlt: "#738ba0", light: "#ffffff", poster: "#d9f6ff", ink: "#143044", label: "18A", glow: "120, 210, 255" },
-    wedding: { ceiling: "#4a2838", sky: "#f3d5df", wall: "#fff0f4", floor: "#c9a0b0", floorAlt: "#b8889c", light: "#fff4e4", poster: "#ffe4ee", ink: "#5a2038", label: "I DO", glow: "255, 210, 220" },
-    subway: { ceiling: "#07080d", sky: "#12151c", wall: "#232a34", floor: "#3a414a", floorAlt: "#2a3038", light: "#ffe66d", poster: "#d6ff6b", ink: "#14180c", label: "NEXT", glow: "198, 249, 31" },
+    apartment: { ceiling: "#2a1238", sky: "#4a2460", wall: "#6a3c86", floor: "#7a5342", floorAlt: "#5e3d30", light: "#ffd7a8", poster: "#fff6ea", glow: "255, 214, 170" },
+    office: { ceiling: "#121a28", sky: "#1d2c40", wall: "#31445c", floor: "#4d5c6c", floorAlt: "#3c4a58", light: "#e7f2ff", poster: "#d7ecff", glow: "180, 220, 255" },
+    foodcourt: { ceiling: "#2a1018", sky: "#5a1c32", wall: "#7a2848", floor: "#4a3028", floorAlt: "#3a241c", light: "#ffd23f", poster: "#ffe1a8", glow: "255, 120, 160" },
+    airplane: { ceiling: "#d5dee8", sky: "#eef3f8", wall: "#f4f7fb", floor: "#8aa0b4", floorAlt: "#738ba0", light: "#ffffff", poster: "#d9f6ff", glow: "120, 210, 255" },
+    wedding: { ceiling: "#4a2838", sky: "#f3d5df", wall: "#fff0f4", floor: "#c9a0b0", floorAlt: "#b8889c", light: "#fff4e4", poster: "#ffe4ee", glow: "255, 210, 220" },
+    subway: { ceiling: "#07080d", sky: "#12151c", wall: "#232a34", floor: "#3a414a", floorAlt: "#2a3038", light: "#ffe66d", poster: "#d6ff6b", glow: "198, 249, 31" },
   };
 
   const ORDER = Object.keys(THEMES);
@@ -249,7 +249,10 @@
       unlock();
       startGurgle();
     }
-    if (refs.sound) refs.sound.textContent = state.sound ? "SND" : "OFF";
+    if (refs.sound) {
+      refs.sound.textContent = state.sound ? "ON" : "OFF";
+      refs.sound.setAttribute("aria-label", state.sound ? "Sound on" : "Sound off");
+    }
   }
 
   function vibrate(pattern) {
@@ -313,18 +316,31 @@
       el("p", { class: "perfs" }),
       el("p", { class: "eyebrow", text: "VOLUME II" }),
       el("h1", {}, [el("span", { text: "Diarrhea" }), el("span", { class: "dash", text: "Dash 2" })]),
-      el("p", { class: "tag", text: "Make the toilet before the meter does." }),
+      el("p", { class: "tag", text: "Reach a toilet before the bar fills." }),
     );
+
+    const rules = el("ol", { class: "rules" });
+    [
+      "Swipe, or tap LEFT and RIGHT. You are in the middle of three lanes.",
+      "Dodge doors, puddles, and burritos. The pink bottle brings the bar down.",
+      "The glowing stall is the toilet. Be in its lane. CLENCH freezes the bar.",
+    ].forEach((line, index) => {
+      rules.append(el("li", {}, [
+        el("b", { text: String(index + 1) }),
+        el("span", { text: line }),
+      ]));
+    });
+    sheet.append(rules);
 
     const plays = el("div", { class: "plays" });
     plays.append(
-      el("button", { class: "play-today", type: "button", onclick: () => begin("daily") }, [
-        "TODAY'S HALLWAY",
-        el("small", { text: home ? home.today_label : "Same mess until midnight" }),
+      el("button", { class: "play-today", type: "button", onclick: () => begin("free") }, [
+        "PLAY",
+        el("small", { text: "A new hallway. The arrows move you." }),
       ]),
-      el("button", { class: "play-free", type: "button", onclick: () => begin("free") }, [
-        "FREE SPRINT",
-        el("small", { text: "A new hallway every time" }),
+      el("button", { class: "play-free", type: "button", onclick: () => begin("daily") }, [
+        "TODAY'S COURSE",
+        el("small", { text: "Same hallway for the whole house until midnight." }),
       ]),
     );
     sheet.append(plays);
@@ -413,7 +429,7 @@
     if (state.toast) sheet.append(el("p", { class: "toast", text: state.toast }));
     const links = el("div", { class: "foot-links" });
     links.append(
-      el("button", { class: "linkish", type: "button", onclick: () => setScreen("how"), text: "How to hold it" }),
+      el("button", { class: "linkish", type: "button", onclick: () => setScreen("how"), text: "How to play" }),
       el("a", { href: "/admin", text: "Backup" }),
     );
     sheet.append(links);
@@ -442,11 +458,12 @@
 
   function renderHow() {
     const steps = [
-      "Three lanes. Swipe, or use the arrows. Something is always coming.",
-      "Doors, puddles, and burritos feed the meter. The pink bottle buys you time.",
-      "The glowing stall is a bathroom. Be in its lane or wave as it passes.",
-      "CLENCH freezes the meter. It does not forgive you.",
-      "When the meter fills, you shat yourself. Distance and toilets are the score.",
+      "You run in three lanes. Swipe the screen, or tap LEFT and RIGHT.",
+      "Doors, yellow puddles, and burritos are in the way. If one is in your lane, move.",
+      "The pink bottle lowers the bar. Toilet paper is just points.",
+      "A glowing stall is a toilet. Move into its lane before you pass it.",
+      "CLENCH freezes the bar for a moment, then it needs to recharge.",
+      "If the bar fills, the run is over. Score is how far you got, plus every toilet you reached.",
     ];
     const list = el("ol", { class: "how-steps" });
     steps.forEach((step, index) => {
@@ -458,10 +475,10 @@
     ui.replaceChildren(el("div", { class: "sheet how" }, [
       el("p", { class: "perfs" }),
       el("p", { class: "eyebrow", text: "VOLUME II" }),
-      el("h2", { text: "How to hold it" }),
-      el("p", { class: "tag", text: "The first Dash was a timer. This one has hallways." }),
+      el("h2", { text: "How to play" }),
+      el("p", { class: "tag", text: "During a run, the line under the bar tells you the next move." }),
       list,
-      el("p", { class: "keys", text: "Keyboard: arrows to move, space to clench, esc to pause." }),
+      el("p", { class: "keys", text: "Keyboard: arrow keys move you, space freezes the bar, esc pauses." }),
       el("button", { class: "ghost", type: "button", onclick: () => setScreen("home"), text: "BACK" }),
     ]));
   }
@@ -493,44 +510,52 @@
     const hud = el("div", { class: "hud" });
     const top = el("div", { class: "hud-top" });
     top.append(
-      el("button", { class: "pause-btn", type: "button", id: "pause-btn", onclick: () => togglePause(), text: "II" }),
+      el("button", { class: "pause-btn", type: "button", id: "pause-btn", onclick: () => togglePause(), text: "II", "aria-label": "Pause" }),
       el("div", { class: "meter-block" }, [
         el("b", { id: "score", text: "0" }),
         el("small", { text: "SCORE" }),
       ]),
       el("div", { class: "time-block" }, [
         el("b", { id: "held", text: "0:00.0" }),
-        el("small", { text: "HELD" }),
+        el("small", { text: "TIME" }),
       ]),
       el("button", {
         class: "sound-btn",
         type: "button",
         id: "sound-btn",
         onclick: () => toggleSound(),
-        text: state.sound ? "SND" : "OFF",
+        text: state.sound ? "ON" : "OFF",
+        "aria-label": state.sound ? "Sound on" : "Sound off",
       }),
     );
     const gut = el("div", { class: "gut", id: "gut" });
     gut.append(
       el("div", { class: "gut-label" }, [
-        el("span", { text: "GUT" }),
+        el("span", { text: "BAR" }),
         el("span", { id: "gut-pct", text: "20%" }),
       ]),
       el("div", { class: "gut-track" }, [el("div", { class: "gut-cover", id: "gut-cover" })]),
     );
     const controls = el("div", { class: "controls" });
     controls.append(
-      el("button", { type: "button", onclick: () => nudge(-1), "aria-label": "Move left", text: "‹" }),
-      el("button", { class: "clench ready", type: "button", id: "clench", onclick: () => doClench() }, [
+      el("button", { class: "lane-btn", id: "left", type: "button", onclick: () => nudge(-1), "aria-label": "Move left" }, [
+        el("span", { class: "chev", text: "‹" }),
+        el("small", { text: "LEFT" }),
+      ]),
+      el("button", { class: "clench ready", type: "button", id: "clench", onclick: () => doClench(), "aria-label": "Freeze the bar" }, [
         el("span", { class: "cool", id: "cool" }),
         el("span", { id: "clench-label", text: "CLENCH" }),
+        el("small", { id: "clench-hint", text: "freezes the bar" }),
       ]),
-      el("button", { type: "button", onclick: () => nudge(1), "aria-label": "Move right", text: "›" }),
+      el("button", { class: "lane-btn", id: "right", type: "button", onclick: () => nudge(1), "aria-label": "Move right" }, [
+        el("span", { class: "chev", text: "›" }),
+        el("small", { text: "RIGHT" }),
+      ]),
     );
     const pause = el("div", { class: "pause-card", id: "pause-card", hidden: state.screen !== "pause" });
     pause.append(
       el("h2", { text: "Paused" }),
-      el("p", { text: "The situation is not." }),
+      el("p", { text: "The bar stays where it is until you resume." }),
       el("button", { class: "resume", type: "button", onclick: () => togglePause(), text: "RESUME" }),
       el("button", { class: "linkish", type: "button", onclick: () => goHome(), text: "Quit — this run won't count" }),
     );
@@ -538,6 +563,7 @@
       top,
       gut,
       el("div", { class: "biome-pill" }, [el("span", { id: "biome", text: "" })]),
+      el("p", { class: "coach", id: "coach" }),
       el("p", { class: "shout", id: "shout" }),
       el("p", { class: "count", id: "count" }, [
         el("span", { id: "count-num", text: "3" }),
@@ -555,6 +581,10 @@
     refs.gutPct = hud.querySelector("#gut-pct");
     refs.gutCover = hud.querySelector("#gut-cover");
     refs.biome = hud.querySelector("#biome");
+    refs.coach = hud.querySelector("#coach");
+    refs.left = hud.querySelector("#left");
+    refs.right = hud.querySelector("#right");
+    refs.clenchHint = hud.querySelector("#clench-hint");
     refs.shout = hud.querySelector("#shout");
     refs.count = hud.querySelector("#count");
     refs.countNum = hud.querySelector("#count-num");
@@ -781,7 +811,7 @@
     state.clenchCd = TUNING.clenchCd;
     tone(210, 0.14, "triangle", 0.04, 80);
     vibrate(14);
-    shout("HOLDING");
+    shout("FROZEN");
   }
 
   function togglePause() {
@@ -857,7 +887,7 @@
         vibrate(18);
       } else {
         state.gut = Math.min(100, state.gut + TUNING.miss);
-        shout("TOO LATE");
+        shout("WRONG LANE");
         vibrate(12);
       }
       return;
@@ -865,14 +895,14 @@
     if (ent.kind === "pepto" && same) {
       state.meds += 1;
       state.gut = Math.max(8, state.gut - TUNING.pepto);
-      shout("PINK STUFF");
+      shout("BAR DOWN");
       burstAtPlayer("#ff4d8d");
       tone(680, 0.1, "sine", 0.035, 920);
       return;
     }
     if (ent.kind === "tp" && same) {
       state.tp += 1;
-      shout("SUPPLIES");
+      shout("BONUS");
       burstAtPlayer("#fff6ea");
       tone(520, 0.08, "triangle", 0.03, 780);
       return;
@@ -884,15 +914,15 @@
     if (ent.kind === "door") {
       state.gut = Math.min(100, state.gut + TUNING.door);
       state.stumble = Math.max(state.stumble, 0.48);
-      shout("SHOULDER");
+      shout("HIT");
     } else if (ent.kind === "spill") {
       state.gut = Math.min(100, state.gut + TUNING.spill);
       state.stumble = Math.max(state.stumble, 0.42);
-      shout("SLIP");
+      shout("SLIPPED");
     } else {
       state.gut = Math.min(100, state.gut + TUNING.burrito);
       state.stumble = Math.max(state.stumble, 0.3);
-      shout("REGRET");
+      shout("BURRITO");
     }
     tone(150, 0.12, "square", 0.03, 70);
     vibrate(16);
@@ -1040,6 +1070,71 @@
     if (state.gut >= 100) doom();
   }
 
+  function playerLane() {
+    return Math.max(0, Math.min(2, Math.round(state.laneVisual)));
+  }
+
+  function nextCue() {
+    const lane = playerLane();
+    const ahead = allEntities()
+      .map((ent) => ({ ent, dist: ent.at_m - state.meters - TUNING.playerD }))
+      .filter((item) => item.dist > -0.4 && item.dist < 18);
+
+    const toilet = ahead
+      .filter((item) => item.ent.kind === "toilet" && item.dist < 16)
+      .sort((a, b) => a.dist - b.dist)[0];
+    if (toilet) {
+      if (toilet.ent.lane === lane) {
+        return { text: "Stay in this lane. That glow is the toilet.", calm: true, dir: 0 };
+      }
+      const dir = toilet.ent.lane < lane ? -1 : 1;
+      return {
+        text: dir < 0 ? "Move left into the glowing lane" : "Move right into the glowing lane",
+        dir,
+      };
+    }
+
+    const threat = ahead
+      .filter((item) => SOLIDS.has(item.ent.kind) && item.ent.lane === lane && item.dist < 11)
+      .sort((a, b) => a.dist - b.dist)[0];
+    if (threat) {
+      const blocked = new Set(
+        ahead
+          .filter((item) => SOLIDS.has(item.ent.kind) && Math.abs(item.dist - threat.dist) < 2.5)
+          .map((item) => item.ent.lane),
+      );
+      let dir = 0;
+      if (lane > 0 && !blocked.has(lane - 1)) dir = -1;
+      else if (lane < 2 && !blocked.has(lane + 1)) dir = 1;
+      else if (lane > 0) dir = -1;
+      else if (lane < 2) dir = 1;
+      const word = threat.ent.kind === "spill" ? "puddle" : threat.ent.kind === "burrito" ? "burrito" : "door";
+      const way = dir < 0 ? "left" : "right";
+      return { text: `Move ${way}. A ${word} is in your lane.`, dir };
+    }
+
+    const bottle = ahead
+      .filter((item) => item.ent.kind === "pepto" && item.dist < 12)
+      .sort((a, b) => a.dist - b.dist)[0];
+    if (bottle && bottle.ent.lane !== lane && state.gut > 40) {
+      const dir = bottle.ent.lane < lane ? -1 : 1;
+      return {
+        text: dir < 0 ? "Move left. The pink bottle lowers the bar." : "Move right. The pink bottle lowers the bar.",
+        dir,
+        calm: true,
+      };
+    }
+
+    if (state.screen === "play" && state.gut >= 78 && state.clench <= 0 && state.clenchCd <= 0) {
+      return { text: "Tap CLENCH. It freezes the bar.", clench: true };
+    }
+
+    if (state.elapsed < 8 || state.screen === "countdown") {
+      return { text: "Swipe, or tap LEFT and RIGHT.", calm: true, both: true };
+    }
+    return null;
+  }
+
   function updateHud() {
     if (!refs.score) return;
     refs.score.textContent = liveScore().toLocaleString();
@@ -1054,22 +1149,33 @@
     const cooling = state.clenchCd > 0;
     refs.clench.classList.toggle("ready", !cooling && state.screen === "play");
     refs.cool.style.transform = `scaleX(${cooling ? state.clenchCd / TUNING.clenchCd : 0})`;
-    if (state.clench > 0) refs.clenchLabel.textContent = "HOLDING";
+    if (state.clench > 0) refs.clenchLabel.textContent = "FROZEN";
     else if (cooling) refs.clenchLabel.textContent = state.clenchCd.toFixed(1);
     else refs.clenchLabel.textContent = "CLENCH";
+    if (refs.clenchHint) refs.clenchHint.hidden = state.clench > 0 || cooling;
+    const cue = (state.screen === "play" || state.screen === "countdown" || state.screen === "pause") ? nextCue() : null;
+    const showCoach = !!(cue && state.screen === "play" && state.go <= 0);
+    if (refs.coach) {
+      refs.coach.hidden = !showCoach;
+      refs.coach.textContent = showCoach ? cue.text : "";
+      refs.coach.classList.toggle("calm", !!(cue && cue.calm));
+    }
+    if (refs.left) refs.left.classList.toggle("aim", !!(cue && state.screen !== "pause" && (cue.dir < 0 || cue.both)));
+    if (refs.right) refs.right.classList.toggle("aim", !!(cue && state.screen !== "pause" && (cue.dir > 0 || cue.both)));
+    if (refs.clench) refs.clench.classList.toggle("aim", !!(cue && cue.clench && state.screen === "play"));
     const showCount = state.screen === "countdown" || state.go > 0;
     refs.count.hidden = !showCount;
     if (state.screen === "countdown") {
       refs.countNum.textContent = String(Math.max(1, Math.ceil(state.countdown)));
-      refs.countQuip.textContent = state.intro ? `${state.intro.name}. ${state.intro.quip}` : "";
+      refs.countQuip.textContent = "Swipe or tap the arrows. Don't let the bar fill.";
     } else if (state.go > 0) {
       refs.countNum.textContent = "GO";
-      refs.countQuip.textContent = "";
+      refs.countQuip.textContent = "Dodge what's in your lane";
     }
     if (state.screen === "play") {
       const left = (100 - state.gut) / Math.max(0.2, gutRate());
-      if (state.clench > 0) refs.biome.textContent = `${refs.biome.textContent} · holding`;
-      else if (left < 12) refs.biome.textContent = `${refs.biome.textContent} · ~${Math.max(0, left).toFixed(0)}s`;
+      if (state.clench > 0) refs.biome.textContent = `${refs.biome.textContent} · frozen`;
+      else if (left < 12) refs.biome.textContent = `${refs.biome.textContent} · ${Math.max(0, left).toFixed(0)}s left`;
     }
   }
 
@@ -1449,15 +1555,10 @@
       const dw = 22 * edge.scale;
       const dh = 30 * edge.scale;
       const x = w / 2 + side * (edge.half + dw * 0.15);
+      if (x < dw || x > w - dw) continue;
       ctx.fillStyle = theme.poster;
       roundRect(ctx, x - dw / 2, edge.y - dh * 1.8, dw, dh, 2);
       ctx.fill();
-      if (edge.scale > 0.38) {
-        ctx.fillStyle = theme.ink;
-        ctx.font = `${Math.max(10, 15 * edge.scale)}px 'Lilita One', sans-serif`;
-        ctx.textAlign = "center";
-        ctx.fillText(theme.label, x, edge.y - dh * 1.15);
-      }
     }
 
     for (let n = 0; n < 6; n += 1) {
@@ -1493,11 +1594,20 @@
       ctx.translate(p.x, p.y);
       drawProp(item.ent.kind, Math.max(0.12, p.scale), spec.elapsed);
       ctx.restore();
-      if (SOLIDS.has(item.ent.kind) && item.dist < 9 && item.dist > 1.3) {
-        ctx.fillStyle = "#ffb703";
-        ctx.font = `${Math.max(14, 22 * p.scale)}px 'Lilita One', sans-serif`;
+      const tag = item.ent.kind === "pepto" ? "GRAB"
+        : item.ent.kind === "toilet" ? "TOILET"
+          : SOLIDS.has(item.ent.kind) ? "DODGE"
+            : "";
+      if (tag && item.dist < 13 && item.dist > 1.1) {
+        const size = Math.max(12, 16 * p.scale);
+        const y = p.y - (tag === "TOILET" ? 118 : 74) * p.scale;
+        ctx.font = `${size}px 'Lilita One', sans-serif`;
         ctx.textAlign = "center";
-        ctx.fillText("!", p.x, p.y - 78 * p.scale);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#140c12";
+        ctx.strokeText(tag, p.x, y);
+        ctx.fillStyle = tag === "GRAB" ? "#ff4d8d" : tag === "TOILET" ? "#7ee8ea" : "#ffb703";
+        ctx.fillText(tag, p.x, y);
       }
     }
 
